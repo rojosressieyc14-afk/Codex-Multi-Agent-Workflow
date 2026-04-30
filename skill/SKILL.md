@@ -7,6 +7,10 @@ description: Run user tasks through a reusable seven-layer Codex multi-agent wor
 
 Use this skill to execute a task through a repeatable seven-layer workflow with state persisted in the current workspace.
 
+There is only one callable skill name: `$codex-multi-agent-workflow`.
+
+The seven layers are internal operating roles inside this single skill. They are not separate `$skill-name` entries.
+
 The planner is not a generic planning helper. It must directly use Codex Plan mode whenever planning or re-planning is required.
 
 When the repo is already half-built, do not jump straight into ordinary task planning. First build a continuation view of the project through `project-snapshot.md`, then plan by phase, then by task.
@@ -59,6 +63,8 @@ Use prompts like these:
 - `Use $codex-multi-agent-workflow to turn this bugfix into planner, implementer, and tester steps.`
 - `Use $codex-multi-agent-workflow to manage this long task and persist state in workflow/.`
 - `Use $codex-multi-agent-workflow to create requirements, plan, progress, and test-report files for this repo.`
+
+Do not try to call layer names like `$continuation-planner` or `$validator` directly. Invoke the single skill and specify which internal layers you want emphasized.
 
 ## Operating Rules
 

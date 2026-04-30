@@ -2,6 +2,12 @@
 
 Use short prompts that explicitly call the skill.
 
+Call only the single installed skill:
+
+- `$codex-multi-agent-workflow`
+
+Do not call internal layer names as separate skills.
+
 ## Generic
 
 - `Use $codex-multi-agent-workflow and run planning in Codex Plan mode first.`
@@ -9,6 +15,7 @@ Use short prompts that explicitly call the skill.
 - `Use $codex-multi-agent-workflow to decompose this request with a Plan-mode planner, then continue with implementer and tester steps.`
 - `Use $codex-multi-agent-workflow to create workflow/ in this repo, plan in Codex Plan mode, and start the first round.`
 - `Use $codex-multi-agent-workflow to manage this long task, plan in Codex Plan mode, and send failed tests back to the original implementer.`
+- `Use $codex-multi-agent-workflow with the full seven-layer stack for this half-finished repo.`
 
 ## Good Use Cases
 

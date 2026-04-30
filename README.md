@@ -14,6 +14,16 @@ A reusable Codex skill for long-running tasks that need seven-layer planning, ex
 
 这个仓库适合直接发布到 GitHub，别人可以从这里安装 skill。
 
+## Important
+
+After installation, the only skill name users should invoke is:
+
+```text
+$codex-multi-agent-workflow
+```
+
+The seven layers are internal roles inside this one skill. They do not appear as separate `$...` entries.
+
 ## What It Solves
 
 This skill is designed for tasks that are too large or too fragile for a single uninterrupted coding pass.
@@ -124,6 +134,16 @@ Use $codex-multi-agent-workflow to inspect this half-finished repo, create proje
 ```text
 Use $codex-multi-agent-workflow with the full seven-layer stack: executive orchestrator, continuation planner, phase planner, task planner, implementer, validator, and clarification manager.
 ```
+
+不要这样调用：
+
+```text
+$continuation-planner
+$phase-planner
+$validator
+```
+
+这些不是独立 skill 名，而是 `$codex-multi-agent-workflow` 内部的层。
 
 如果你偏中文使用习惯，直接这样说也可以：
 
