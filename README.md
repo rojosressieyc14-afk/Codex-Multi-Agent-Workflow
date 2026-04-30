@@ -1,13 +1,16 @@
 # Codex Multi-Agent Workflow
 
-A reusable Codex skill for long-running tasks that need structured planning, execution, testing, and deferred clarification.
+A reusable Codex skill for long-running tasks that need seven-layer planning, execution, testing, and deferred clarification.
 
 一个可复用的 Codex skill，用来把长任务按以下流程运行：
 
-- `planner`：必须使用 Codex `Plan mode`
+- `executive orchestrator`：控制全流程
+- `continuation planner`：先接管半成品项目现状
+- `phase planner`：按阶段规划
+- `task planner`：按任务切片规划
 - `implementer`：实现当前任务
-- `tester`：验证结果
-- `ambiguities`：把非阻塞疑问先记录，当前切片完成后再集中补问
+- `validator`：验证结果
+- `clarification manager`：把非阻塞疑问先记录，当前切片完成后再集中补问
 
 这个仓库适合直接发布到 GitHub，别人可以从这里安装 skill。
 
@@ -27,6 +30,7 @@ It gives Codex a repeatable operating model:
 ## Highlights
 
 - `Plan mode` is mandatory for the planner
+- seven logical agent layers with dedicated responsibilities
 - built-in state files for `requirements`, `project-snapshot`, `plan`, `progress`, `test-report`, and `ambiguities`
 - continuation planning for half-finished repos
 - phase/task two-level planning
@@ -115,6 +119,12 @@ Use $codex-multi-agent-workflow to manage this long task, plan in Codex Plan mod
 Use $codex-multi-agent-workflow to inspect this half-finished repo, create project-snapshot.md, plan by phase in Codex Plan mode, and continue one task slice at a time.
 ```
 
+如果你要强制按 7 层智能体来跑，可以直接这样说：
+
+```text
+Use $codex-multi-agent-workflow with the full seven-layer stack: executive orchestrator, continuation planner, phase planner, task planner, implementer, validator, and clarification manager.
+```
+
 如果你偏中文使用习惯，直接这样说也可以：
 
 ```text
@@ -159,6 +169,7 @@ Use $codex-multi-agent-workflow and run planning in Codex Plan mode first. Then 
 - `project-snapshot.md`：记录当前项目现实状态，而不是每轮重新读全仓库
 - phase/task 双层规划：先定阶段，再定执行任务
 - auto-continue 规则：在没有 blocker 和高影响澄清项时自动推进下一任务
+- 7 层智能体分工：每一层都有自己的职责和专属提示词骨架
 
 ## 不适合的场景
 

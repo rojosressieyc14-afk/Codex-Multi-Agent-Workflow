@@ -10,6 +10,7 @@ Adds continuation-planning support for half-finished projects.
 - `continuation-planner` role
 - phase/task planning structure
 - auto-continue execution rules
+- seven-layer agent stack with dedicated prompt skeletons
 - README updates for half-finished project usage
 
 ### Updated

@@ -1,11 +1,11 @@
 ---
 name: codex-multi-agent-workflow
-description: Run user tasks through a reusable Codex multi-agent workflow with a master agent, a planner that must use Codex Plan mode, an implementer, and a tester. Use when the user explicitly wants multi-agent work, delegation, planner/implementer/tester separation, long-task decomposition, continuation planning for half-finished projects, rework loops after failed testing, or a repeatable skill they can invoke on future tasks. Also use when Codex should bootstrap or maintain a local workflow/ folder with requirements, project snapshot, phase/task plan, progress, test-report, and ambiguities state files.
+description: Run user tasks through a reusable seven-layer Codex multi-agent workflow with an executive orchestrator, continuation planner, phase planner, task planner, implementer, validator, and clarification manager. Use when the user explicitly wants multi-agent work, deep task decomposition, continuation planning for half-finished projects, rework loops after failed testing, or a repeatable skill they can invoke on future tasks. Also use when Codex should bootstrap or maintain a local workflow/ folder with requirements, project snapshot, phase/task plan, progress, test-report, and ambiguities state files.
 ---
 
 # Codex Multi-Agent Workflow
 
-Use this skill to execute a task through a repeatable planner -> implementer -> tester loop with state persisted in the current workspace.
+Use this skill to execute a task through a repeatable seven-layer workflow with state persisted in the current workspace.
 
 The planner is not a generic planning helper. It must directly use Codex Plan mode whenever planning or re-planning is required.
 
@@ -36,6 +36,7 @@ Keep the workflow lightweight. Reuse an existing `workflow/` directory if presen
 
 For the standard file shapes and lifecycle rules, read:
 
+- `references/agent-stack.md`
 - `references/file-layout.md`
 - `references/task-lifecycle.md`
 - `references/templates.md`
@@ -61,7 +62,19 @@ Use prompts like these:
 
 ## Operating Rules
 
-### Master
+This skill uses seven logical layers:
+
+1. Executive Orchestrator
+2. Continuation Planner
+3. Phase Planner
+4. Task Planner
+5. Implementer
+6. Validator
+7. Clarification Manager
+
+For full per-layer responsibilities and prompt skeletons, read `references/agent-stack.md`.
+
+### Layer 1: Executive Orchestrator
 
 - Read requirements and current state first.
 - If the project is already in progress, require a continuation snapshot before ordinary task planning.
@@ -85,30 +98,28 @@ Use prompts like these:
   - a high-impact clarification is required,
   - repeated rounds produce no meaningful progress.
 
-### Planner
+### Layer 2: Continuation Planner
 
 - Use Codex Plan mode directly.
-- Split work into phases first, then into small, testable tasks.
+- Create or refresh `project-snapshot.md` before ordinary task planning when the repo is already half-built.
+
+### Layer 3: Phase Planner
+
+- Use Codex Plan mode directly.
+- Split work into coherent phases first.
+- Keep exactly one active phase.
+
+### Layer 4: Task Planner
+
+- Use Codex Plan mode directly.
+- Decompose only the active phase into small, testable tasks.
 - Include `id`, `title`, `goal`, `inputs`, `outputs`, `acceptance`, `depends_on`, and `status`.
 - Prefer early-risk tasks and avoid bundling unrelated modules into one task.
 - Produce a decision-complete plan so implementers do not need to invent task boundaries on the fly.
 - Record unresolved planning assumptions in `ambiguities.md` rather than stalling the whole workflow.
-- Each phase should represent one coherent milestone or risk domain.
 - Each task should fit within a narrow implementation slice, ideally 1-3 core file edits or one clearly testable capability.
 
-### Continuation Planner
-
-- Use Codex Plan mode directly.
-- Read the existing repo and summarize the current project state in `project-snapshot.md`.
-- Identify:
-  - what already works,
-  - what is partially built,
-  - what is broken,
-  - what should not be touched yet,
-  - what the next safest runnable phase is.
-- Produce a continuation-first plan instead of treating the repo like a greenfield project.
-
-### Implementer
+### Layer 5: Implementer
 
 - Work only on the current task.
 - Keep edits narrow.
@@ -117,12 +128,18 @@ Use prompts like these:
 - If a detail is unclear but not blocking, continue with the safest assumption and log it in `ambiguities.md`.
 - Do not expand one task into a large refactor. If the slice grows too wide, send it back for re-planning.
 
-### Tester
+### Layer 6: Validator
 
 - Validate the current task only.
 - Write a clear `pass` or `fail`.
 - On failure, include repro steps, expected result, actual result, and send-back target.
 - If a test expectation is unclear, log the uncertainty in `ambiguities.md` and continue with the best bounded validation available.
+
+### Layer 7: Clarification Manager
+
+- Summarize `open` ambiguities after the current runnable slice.
+- Capture user answers and resolve ambiguity records.
+- Interrupt immediately only for truly blocking unknowns.
 
 ## Delegation
 
