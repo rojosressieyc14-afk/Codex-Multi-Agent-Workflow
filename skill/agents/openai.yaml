@@ -1,0 +1,4 @@
+interface:
+  display_name: "Codex Multi-Agent Workflow"
+  short_description: "Plan-mode planner plus implementer/tester workflow."
+  default_prompt: "Use $codex-multi-agent-workflow and run planning in Codex Plan mode first, then continue with implementer and tester loops."
