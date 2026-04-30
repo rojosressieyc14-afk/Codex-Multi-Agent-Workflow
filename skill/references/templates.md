@@ -21,13 +21,43 @@
 - ...
 ```
 
+## project-snapshot.md
+
+```md
+# Project Snapshot
+
+## Current State
+- ...
+
+## What Works
+- ...
+
+## What Is Partial
+- ...
+
+## What Is Broken
+- ...
+
+## Do Not Touch Yet
+- ...
+
+## Recommended Next Phase
+- ...
+```
+
 ## plan.md
 
 ```md
 # Plan
 
+## Phase P1
+- status: active
+- title: ...
+- goal: ...
+
 ## Task T01
 - status: pending
+- phase: P1
 - title: ...
 - goal: ...
 - inputs:

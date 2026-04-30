@@ -43,6 +43,21 @@ Each task must include:
 - `depends_on`
 - `status`
 """,
+    "workflow/agents/continuation-planner.md": """# continuation-planner
+
+Use Codex Plan mode directly.
+
+Read the partially built repo and write `workflow/state/project-snapshot.md` before normal task planning starts.
+
+Capture:
+
+- current state
+- what works
+- what is partial
+- what is broken
+- what should not be touched yet
+- recommended next phase
+""",
     "workflow/agents/implementer.md": """# implementer
 
 Work only on the current task. Keep edits narrow.
@@ -85,10 +100,36 @@ On failure include:
 ## Out Of Scope
 - ...
 """,
+    "workflow/state/project-snapshot.md": """# Project Snapshot
+
+## Current State
+- ...
+
+## What Works
+- ...
+
+## What Is Partial
+- ...
+
+## What Is Broken
+- ...
+
+## Do Not Touch Yet
+- ...
+
+## Recommended Next Phase
+- ...
+""",
     "workflow/state/plan.md": """# Plan
+
+## Phase P1
+- status: active
+- title: ...
+- goal: ...
 
 ## Task T01
 - status: pending
+- phase: P1
 - title: ...
 - goal: ...
 - inputs:

@@ -27,7 +27,10 @@ It gives Codex a repeatable operating model:
 ## Highlights
 
 - `Plan mode` is mandatory for the planner
-- built-in state files for `requirements`, `plan`, `progress`, `test-report`, and `ambiguities`
+- built-in state files for `requirements`, `project-snapshot`, `plan`, `progress`, `test-report`, and `ambiguities`
+- continuation planning for half-finished repos
+- phase/task two-level planning
+- auto-continue rules for runnable slices
 - bundled scripts for deterministic state updates
 - smoke test included
 - works as a reusable skill, not just a one-off prompt
@@ -106,6 +109,12 @@ Use $codex-multi-agent-workflow to bootstrap a workflow/ folder, produce the pla
 Use $codex-multi-agent-workflow to manage this long task, plan in Codex Plan mode, and send failed tests back to the original implementer.
 ```
 
+对于做了一半的项目，推荐这样调用：
+
+```text
+Use $codex-multi-agent-workflow to inspect this half-finished repo, create project-snapshot.md, plan by phase in Codex Plan mode, and continue one task slice at a time.
+```
+
 如果你偏中文使用习惯，直接这样说也可以：
 
 ```text
@@ -117,6 +126,7 @@ Use $codex-multi-agent-workflow and run planning in Codex Plan mode first. Then 
 在当前项目里复用或创建一个 `workflow/` 目录，并维护这些状态文件：
 
 - `workflow/state/requirements.md`
+- `workflow/state/project-snapshot.md`
 - `workflow/state/plan.md`
 - `workflow/state/progress.md`
 - `workflow/state/test-report.md`
@@ -135,10 +145,20 @@ Use $codex-multi-agent-workflow and run planning in Codex Plan mode first. Then 
 ## 推荐使用场景
 
 - 一个需求太长，单轮上下文容易失控
+- 一个项目已经做了一半，需要先接管现状再继续
 - 你希望先规划再实现，而不是边写边漂
 - 你希望测试失败后回到原实现上下文修复
 - 你不想因为每个小问题都暂停对话
 - 你希望把过程状态留在项目里，而不是散在聊天记录中
+
+## 第三版增强
+
+当前版本已经支持更适合半成品项目的工作方式：
+
+- `continuation-planner`：先接管现状，再决定下一阶段
+- `project-snapshot.md`：记录当前项目现实状态，而不是每轮重新读全仓库
+- phase/task 双层规划：先定阶段，再定执行任务
+- auto-continue 规则：在没有 blocker 和高影响澄清项时自动推进下一任务
 
 ## 不适合的场景
 

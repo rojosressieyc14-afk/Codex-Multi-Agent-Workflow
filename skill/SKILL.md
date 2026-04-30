@@ -1,6 +1,6 @@
 ---
 name: codex-multi-agent-workflow
-description: Run user tasks through a reusable Codex multi-agent workflow with a master agent, a planner that must use Codex Plan mode, an implementer, and a tester. Use when the user explicitly wants multi-agent work, delegation, planner/implementer/tester separation, long-task decomposition, rework loops after failed testing, or a repeatable skill they can invoke on future tasks. Also use when Codex should bootstrap or maintain a local workflow/ folder with requirements, plan, progress, and test-report state files.
+description: Run user tasks through a reusable Codex multi-agent workflow with a master agent, a planner that must use Codex Plan mode, an implementer, and a tester. Use when the user explicitly wants multi-agent work, delegation, planner/implementer/tester separation, long-task decomposition, continuation planning for half-finished projects, rework loops after failed testing, or a repeatable skill they can invoke on future tasks. Also use when Codex should bootstrap or maintain a local workflow/ folder with requirements, project snapshot, phase/task plan, progress, test-report, and ambiguities state files.
 ---
 
 # Codex Multi-Agent Workflow
@@ -8,6 +8,8 @@ description: Run user tasks through a reusable Codex multi-agent workflow with a
 Use this skill to execute a task through a repeatable planner -> implementer -> tester loop with state persisted in the current workspace.
 
 The planner is not a generic planning helper. It must directly use Codex Plan mode whenever planning or re-planning is required.
+
+When the repo is already half-built, do not jump straight into ordinary task planning. First build a continuation view of the project through `project-snapshot.md`, then plan by phase, then by task.
 
 Keep the workflow lightweight. Reuse an existing `workflow/` directory if present. Create or refresh only the minimal files needed to run the loop when missing.
 
@@ -17,16 +19,19 @@ Keep the workflow lightweight. Reuse an existing `workflow/` directory if presen
 2. If they do not exist, create them with `scripts/init_workflow.py`, or create the same minimal set manually:
    - `workflow/MASTER_PROMPT.md`
    - `workflow/agents/planner.md`
+   - `workflow/agents/continuation-planner.md`
    - `workflow/agents/implementer.md`
    - `workflow/agents/tester.md`
    - `workflow/state/requirements.md`
+   - `workflow/state/project-snapshot.md`
    - `workflow/state/plan.md`
    - `workflow/state/progress.md`
    - `workflow/state/test-report.md`
    - `workflow/state/ambiguities.md`
 3. Normalize the user's request into `workflow/state/requirements.md`.
-4. Build or refresh `workflow/state/plan.md` into small executable tasks.
-5. Run one task at a time through implement -> test -> rework until pass or blocked.
+4. If the project is already partially built, create or refresh `workflow/state/project-snapshot.md` first.
+5. Build or refresh `workflow/state/plan.md` into phases and then small executable tasks.
+6. Run one task at a time through implement -> test -> rework until pass or blocked.
 6. Keep `plan.md`, `progress.md`, `test-report.md`, and `ambiguities.md` in sync after every round.
 
 For the standard file shapes and lifecycle rules, read:
@@ -59,6 +64,8 @@ Use prompts like these:
 ### Master
 
 - Read requirements and current state first.
+- If the project is already in progress, require a continuation snapshot before ordinary task planning.
+- Keep only one active phase at a time.
 - Choose exactly one `pending` task whose dependencies are satisfied.
 - Mark it `in_progress` before implementation starts.
 - Send failed tests back to the original implementer context.
@@ -67,22 +74,48 @@ Use prompts like these:
 - Mark a task `blocked` only when the task cannot proceed or repeated rework still fails.
 - If something is unclear but work can still continue safely, record it in `ambiguities.md` instead of pausing the run.
 - Ask the user only after the current runnable slice is finished, unless the ambiguity blocks safe execution now.
+- Auto-continue into the next task when:
+  - the current task passed,
+  - state files are updated,
+  - there is no blocking ambiguity,
+  - the current phase still has runnable tasks.
+- Stop and report when:
+  - a blocker appears,
+  - the current phase is complete,
+  - a high-impact clarification is required,
+  - repeated rounds produce no meaningful progress.
 
 ### Planner
 
 - Use Codex Plan mode directly.
-- Split work into small, testable tasks.
+- Split work into phases first, then into small, testable tasks.
 - Include `id`, `title`, `goal`, `inputs`, `outputs`, `acceptance`, `depends_on`, and `status`.
 - Prefer early-risk tasks and avoid bundling unrelated modules into one task.
 - Produce a decision-complete plan so implementers do not need to invent task boundaries on the fly.
 - Record unresolved planning assumptions in `ambiguities.md` rather than stalling the whole workflow.
+- Each phase should represent one coherent milestone or risk domain.
+- Each task should fit within a narrow implementation slice, ideally 1-3 core file edits or one clearly testable capability.
+
+### Continuation Planner
+
+- Use Codex Plan mode directly.
+- Read the existing repo and summarize the current project state in `project-snapshot.md`.
+- Identify:
+  - what already works,
+  - what is partially built,
+  - what is broken,
+  - what should not be touched yet,
+  - what the next safest runnable phase is.
+- Produce a continuation-first plan instead of treating the repo like a greenfield project.
 
 ### Implementer
 
 - Work only on the current task.
 - Keep edits narrow.
+- Respect the current phase boundary.
 - Produce a short handoff summary listing changed files, what changed, how to verify, and remaining risks.
 - If a detail is unclear but not blocking, continue with the safest assumption and log it in `ambiguities.md`.
+- Do not expand one task into a large refactor. If the slice grows too wide, send it back for re-planning.
 
 ### Tester
 
@@ -103,6 +136,7 @@ Use subagents only when the user explicitly wants multi-agent or delegated work.
 ## State Discipline
 
 - `requirements.md` is the single source of task intent.
+- `project-snapshot.md` is the single source of current-project reality for half-finished repos.
 - `plan.md` is the source of task status.
 - `progress.md` is the chronological execution log.
 - `test-report.md` is the source of validation truth.
@@ -138,6 +172,7 @@ Use manual editing only when the repository already has a stronger local convent
 - If testing is vague, require a better test report before rework starts.
 - If task boundaries are wrong, re-plan only the affected section instead of rebuilding everything.
 - Re-planning must also go back through Codex Plan mode.
+- If the repo is already partially built but the current state is unclear, go through continuation planning before new execution starts.
 
 ## Output Shape
 

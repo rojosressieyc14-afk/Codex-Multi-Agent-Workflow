@@ -1,5 +1,27 @@
 # Release Notes
 
+## v0.2.0
+
+Adds continuation-planning support for half-finished projects.
+
+### Added
+
+- `project-snapshot.md` state model
+- `continuation-planner` role
+- phase/task planning structure
+- auto-continue execution rules
+- README updates for half-finished project usage
+
+### Updated
+
+- workflow state model expanded beyond greenfield-only usage
+- init workflow script now scaffolds continuation-planning files
+
+### Validation
+
+- skill structure passes validation
+- bundled smoke test passes
+
 ## v0.1.0
 
 Initial public release of `codex-multi-agent-workflow`.
